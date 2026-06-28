@@ -1,22 +1,32 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: DealGuru API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: deals
+    description: Deal operations
+  - name: stores
+    description: Store operations
+  - name: categories
+    description: Category operations
+  - name: comments
+    description: Comment operations
+  - name: votes
+    description: Vote operations
+  - name: stats
+    description: Stats operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +34,466 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /deals:
+    get:
+      operationId: listDeals
+      tags: [deals]
+      summary: List deals
+      parameters:
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [hottest, newest, top]
+            default: hottest
+        - name: storeSlug
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: categorySlug
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: q
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+      responses:
+        "200":
+          description: List of deals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Deal"
+    post:
+      operationId: createDeal
+      tags: [deals]
+      summary: Submit a deal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deal"
+
+  /deals/{slug}:
+    get:
+      operationId: getDeal
+      tags: [deals]
+      summary: Get deal detail
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deal detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Deal"
+        "404":
+          description: Not found
+
+  /deals/{id}/vote:
+    post:
+      operationId: voteDeal
+      tags: [votes]
+      summary: Vote on a deal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoteInput"
+      responses:
+        "200":
+          description: Updated vote counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoteResult"
+
+  /stores:
+    get:
+      operationId: listStores
+      tags: [stores]
+      summary: List all stores
+      responses:
+        "200":
+          description: List of stores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Store"
+
+  /stores/{slug}:
+    get:
+      operationId: getStore
+      tags: [stores]
+      summary: Get store with its deals
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Store detail with deals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StoreDetail"
+        "404":
+          description: Not found
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /categories/{slug}:
+    get:
+      operationId: getCategory
+      tags: [categories]
+      summary: Get category with its deals
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Category detail with deals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryDetail"
+        "404":
+          description: Not found
+
+  /comments:
+    get:
+      operationId: listComments
+      tags: [comments]
+      summary: List comments for a deal
+      parameters:
+        - name: dealId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comment"
+    post:
+      operationId: createComment
+      tags: [comments]
+      summary: Post a comment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentInput"
+      responses:
+        "201":
+          description: Created comment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get platform stats and featured deals
+      responses:
+        "200":
+          description: Platform stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    Deal:
+      type: object
+      required: [id, title, slug, upvotes, downvotes, hotness, isExpired, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        url:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        couponCode:
+          type: ["string", "null"]
+        offerType:
+          type: ["string", "null"]
+        dealPrice:
+          type: ["number", "null"]
+        mrp:
+          type: ["number", "null"]
+        salePrice:
+          type: ["number", "null"]
+        discountPercent:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
+        upvotes:
+          type: integer
+        downvotes:
+          type: integer
+        hotness:
+          type: number
+        commentsCount:
+          type: integer
+        isExpired:
+          type: boolean
+        storeId:
+          type: ["integer", "null"]
+        storeName:
+          type: ["string", "null"]
+        storeSlug:
+          type: ["string", "null"]
+        storeLogoUrl:
+          type: ["string", "null"]
+        categoryId:
+          type: ["integer", "null"]
+        categoryName:
+          type: ["string", "null"]
+        categorySlug:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    DealInput:
+      type: object
+      required: [title, url]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        url:
+          type: string
+        description:
+          type: string
+        couponCode:
+          type: string
+        offerType:
+          type: string
+        dealPrice:
+          type: number
+        mrp:
+          type: number
+        salePrice:
+          type: number
+        storeId:
+          type: integer
+        categoryId:
+          type: integer
+
+    VoteInput:
+      type: object
+      required: [direction]
+      properties:
+        direction:
+          type: string
+          enum: [up, down, unvote]
+
+    VoteResult:
+      type: object
+      required: [upvotes, downvotes]
+      properties:
+        upvotes:
+          type: integer
+        downvotes:
+          type: integer
+
+    Store:
+      type: object
+      required: [id, name, slug, dealsCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        websiteUrl:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        dealsCount:
+          type: integer
+
+    StoreDetail:
+      type: object
+      required: [id, name, slug, dealsCount, deals]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        logoUrl:
+          type: ["string", "null"]
+        websiteUrl:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        dealsCount:
+          type: integer
+        deals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Deal"
+
+    Category:
+      type: object
+      required: [id, name, slug, dealsCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        iconUrl:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        dealsCount:
+          type: integer
+
+    CategoryDetail:
+      type: object
+      required: [id, name, slug, dealsCount, deals]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        iconUrl:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        dealsCount:
+          type: integer
+        deals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Deal"
+
+    Comment:
+      type: object
+      required: [id, dealId, authorName, content, createdAt]
+      properties:
+        id:
+          type: integer
+        dealId:
+          type: integer
+        authorName:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+
+    CommentInput:
+      type: object
+      required: [dealId, authorName, content]
+      properties:
+        dealId:
+          type: integer
+        authorName:
+          type: string
+          minLength: 1
+        content:
+          type: string
+          minLength: 1
+
+    Stats:
+      type: object
+      required: [totalDeals, totalStores, totalCategories, hotDeals, recentDeals]
+      properties:
+        totalDeals:
+          type: integer
+        totalStores:
+          type: integer
+        totalCategories:
+          type: integer
+        expiredDeals:
+          type: integer
+        hotDeals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Deal"
+        recentDeals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Deal"
