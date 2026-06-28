@@ -1,19 +1,33 @@
 import { Link, useLocation } from "wouter";
-import { Search, Menu, PlusCircle, Tag, Store as StoreIcon, TrendingUp, Wallet, Bell } from "lucide-react";
+import { Search, Menu, PlusCircle, Tag, Store as StoreIcon, TrendingUp, Wallet, Bell, ShieldCheck, LogOut, LogIn, User } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/lib/auth-context";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [, setLocation] = useLocation();
   const [search, setSearch] = useState("");
+  const { user, isAdmin, logout, isLoading } = useAuth();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (search.trim()) {
       setLocation(`/search?q=${encodeURIComponent(search.trim())}`);
     }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    setLocation("/");
   };
 
   const NavLinks = () => (
@@ -27,12 +41,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <Link href="/stores" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2">
         <StoreIcon className="w-4 h-4" /> Stores
       </Link>
-      <Link href="/cashback" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2">
-        <Wallet className="w-4 h-4" /> Cashback
-      </Link>
-      <Link href="/alerts" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2">
-        <Bell className="w-4 h-4" /> Alerts
-      </Link>
+      {user && (
+        <>
+          <Link href="/cashback" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2">
+            <Wallet className="w-4 h-4" /> Cashback
+          </Link>
+          <Link href="/alerts" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2">
+            <Bell className="w-4 h-4" /> Alerts
+          </Link>
+        </>
+      )}
+      {isAdmin && (
+        <Link href="/admin" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2 text-primary">
+          <ShieldCheck className="w-4 h-4" /> Admin
+        </Link>
+      )}
     </>
   );
 
@@ -55,6 +78,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <div className="flex flex-col gap-4">
                     <NavLinks />
                   </div>
+                  <div className="mt-auto pt-4 border-t">
+                    {user ? (
+                      <div className="space-y-2">
+                        <p className="text-sm font-medium">{user.username}</p>
+                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                        <Button variant="outline" size="sm" className="w-full" onClick={handleLogout}>
+                          <LogOut className="w-4 h-4 mr-2" /> Sign Out
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button asChild size="sm" className="w-full">
+                        <Link href="/login"><LogIn className="w-4 h-4 mr-2" /> Sign In</Link>
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>
@@ -62,29 +100,77 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link href="/" className="hidden md:flex font-bold text-2xl tracking-tight text-primary items-center gap-2">
               DealGuru
             </Link>
-            
+
             <nav className="hidden md:flex items-center gap-6 text-muted-foreground ml-4">
               <NavLinks />
             </nav>
           </div>
 
-          <div className="flex-1 flex items-center justify-end gap-4 max-w-md">
-            <form onSubmit={handleSearch} className="relative w-full max-w-[300px] hidden sm:block">
+          <div className="flex-1 flex items-center justify-end gap-3 max-w-md">
+            <form onSubmit={handleSearch} className="relative w-full max-w-[260px] hidden sm:block">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input 
+              <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search deals, stores..." 
+                placeholder="Search deals, stores..."
                 className="w-full pl-9 bg-muted/50 border-transparent focus-visible:bg-background"
               />
             </form>
-            
-            <Button asChild className="shrink-0 rounded-full font-bold">
-              <Link href="/submit">
-                <PlusCircle className="w-4 h-4 mr-2" />
-                Submit Deal
-              </Link>
-            </Button>
+
+            {!isLoading && (
+              user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="rounded-full gap-2 font-semibold shrink-0 hidden md:flex">
+                      <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">
+                        {user.username.charAt(0).toUpperCase()}
+                      </div>
+                      {user.username}
+                      {isAdmin && <ShieldCheck className="w-3.5 h-3.5 text-primary" />}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <div className="px-3 py-2">
+                      <p className="text-sm font-semibold">{user.username}</p>
+                      <p className="text-xs text-muted-foreground">{user.email}</p>
+                    </div>
+                    <DropdownMenuSeparator />
+                    {isAdmin && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin" className="flex items-center gap-2 cursor-pointer">
+                          <ShieldCheck className="w-4 h-4 text-primary" /> Admin Panel
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem asChild>
+                      <Link href="/cashback" className="flex items-center gap-2 cursor-pointer">
+                        <Wallet className="w-4 h-4" /> My Cashback
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/alerts" className="flex items-center gap-2 cursor-pointer">
+                        <Bell className="w-4 h-4" /> My Alerts
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600 cursor-pointer">
+                      <LogOut className="w-4 h-4 mr-2" /> Sign Out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <div className="hidden md:flex items-center gap-2 shrink-0">
+                  <Button asChild variant="ghost" size="sm" className="rounded-full">
+                    <Link href="/login"><LogIn className="w-4 h-4 mr-2" /> Sign In</Link>
+                  </Button>
+                  <Button asChild size="sm" className="rounded-full font-bold">
+                    <Link href="/submit">
+                      <PlusCircle className="w-4 h-4 mr-2" /> Submit Deal
+                    </Link>
+                  </Button>
+                </div>
+              )
+            )}
           </div>
         </div>
       </header>

@@ -6,6 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adminDeal';
+export * from './adminDealStatus';
+export * from './authUser';
+export * from './authUserRole';
 export * from './cashbackEntry';
 export * from './cashbackEntryStatus';
 export * from './cashbackInput';
@@ -19,19 +23,27 @@ export * from './comment';
 export * from './commentInput';
 export * from './deal';
 export * from './dealInput';
+export * from './dealStatusInput';
+export * from './dealStatusInputStatus';
 export * from './healthStatus';
+export * from './listAdminDealsParams';
+export * from './listAdminDealsStatus';
 export * from './listCashbackEntriesParams';
 export * from './listCashbackEntriesStatus';
 export * from './listCommentsParams';
 export * from './listDealsParams';
 export * from './listDealsSort';
 export * from './listPriceAlertsParams';
+export * from './loginInput';
 export * from './priceAlert';
 export * from './priceAlertInput';
 export * from './priceAlertUpdateInput';
+export * from './registerInput';
 export * from './stats';
 export * from './store';
 export * from './storeDetail';
+export * from './userRoleInput';
+export * from './userRoleInputRole';
 export * from './voteInput';
 export * from './voteInputDirection';
 export * from './voteResult';

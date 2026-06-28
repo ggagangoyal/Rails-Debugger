@@ -105,7 +105,7 @@ router.get("/deals", async (req, res): Promise<void> => {
     if (cat) categoryId = cat.id;
   }
 
-  const conditions = [eq(dealsTable.isExpired, false)];
+  const conditions = [eq(dealsTable.isExpired, false), eq(dealsTable.status, "approved")];
 
   if (storeId) conditions.push(eq(dealsTable.storeId, storeId));
   if (categoryId) conditions.push(eq(dealsTable.categoryId, categoryId));
@@ -152,6 +152,9 @@ router.post("/deals", async (req, res): Promise<void> => {
     slug = `${baseSlug}-${counter++}`;
   }
 
+  const isAdmin = req.session?.role === "admin";
+  const submittedBy = req.session?.userId ?? null;
+
   const [deal] = await db.insert(dealsTable).values({
     title: data.title,
     slug,
@@ -165,6 +168,8 @@ router.post("/deals", async (req, res): Promise<void> => {
     storeId: data.storeId ?? null,
     categoryId: data.categoryId ?? null,
     hotness: "0",
+    status: isAdmin ? "approved" : "pending",
+    submittedBy,
   }).returning();
 
   const enriched = await enrichDeal(deal);

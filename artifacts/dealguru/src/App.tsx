@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
+import { AuthProvider } from "@/lib/auth-context";
 
 import Home from "@/pages/home";
 import DealDetail from "@/pages/deal-detail";
@@ -12,6 +13,8 @@ import { StoresList, StoreDetail } from "@/pages/store-pages";
 import { CategoriesList, CategoryDetail } from "@/pages/category-pages";
 import CashbackTracker from "@/pages/cashback";
 import PriceAlerts from "@/pages/alerts";
+import AuthPage from "@/pages/auth";
+import AdminPanel from "@/pages/admin";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +31,8 @@ function Router() {
       <Route path="/search" component={SearchResults} />
       <Route path="/cashback" component={CashbackTracker} />
       <Route path="/alerts" component={PriceAlerts} />
+      <Route path="/login" component={AuthPage} />
+      <Route path="/admin" component={AdminPanel} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -38,7 +43,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
+          <AuthProvider>
+            <Router />
+          </AuthProvider>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>

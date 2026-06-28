@@ -233,6 +233,97 @@ export interface CashbackSummary {
   entryCount: number;
 }
 
+export interface RegisterInput {
+  /** @minLength 2 */
+  username: string;
+  email: string;
+  /** @minLength 6 */
+  password: string;
+}
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
+export type AuthUserRole = typeof AuthUserRole[keyof typeof AuthUserRole];
+
+
+export const AuthUserRole = {
+  admin: 'admin',
+  user: 'user',
+} as const;
+
+export interface AuthUser {
+  id: number;
+  username: string;
+  email: string;
+  role: AuthUserRole;
+  createdAt: string;
+}
+
+export type AdminDealStatus = typeof AdminDealStatus[keyof typeof AdminDealStatus];
+
+
+export const AdminDealStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface AdminDeal {
+  id: number;
+  title: string;
+  slug: string;
+  description?: string | null;
+  url?: string | null;
+  couponCode?: string | null;
+  offerType?: string | null;
+  dealPrice?: number | null;
+  mrp?: number | null;
+  discountPercent?: string | null;
+  upvotes: number;
+  downvotes: number;
+  hotness: number;
+  commentsCount: number;
+  isExpired: boolean;
+  status: AdminDealStatus;
+  submittedBy?: number | null;
+  submitterUsername?: string | null;
+  storeId?: number | null;
+  storeName?: string | null;
+  storeSlug?: string | null;
+  categoryId?: number | null;
+  categoryName?: string | null;
+  categorySlug?: string | null;
+  createdAt: string;
+}
+
+export type DealStatusInputStatus = typeof DealStatusInputStatus[keyof typeof DealStatusInputStatus];
+
+
+export const DealStatusInputStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+
+export interface DealStatusInput {
+  status: DealStatusInputStatus;
+}
+
+export type UserRoleInputRole = typeof UserRoleInputRole[keyof typeof UserRoleInputRole];
+
+
+export const UserRoleInputRole = {
+  admin: 'admin',
+  user: 'user',
+} as const;
+
+export interface UserRoleInput {
+  role: UserRoleInputRole;
+}
+
 export interface PriceAlert {
   id: number;
   productName: string;
@@ -323,6 +414,19 @@ export const ListCashbackEntriesStatus = {
   confirmed: 'confirmed',
   paid: 'paid',
   cancelled: 'cancelled',
+} as const;
+
+export type ListAdminDealsParams = {
+status?: ListAdminDealsStatus;
+};
+
+export type ListAdminDealsStatus = typeof ListAdminDealsStatus[keyof typeof ListAdminDealsStatus];
+
+
+export const ListAdminDealsStatus = {
+  pending: 'pending',
+  approved: 'approved',
+  rejected: 'rejected',
 } as const;
 
 export type ListPriceAlertsParams = {

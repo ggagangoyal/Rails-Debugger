@@ -506,6 +506,175 @@ export const DeleteCashbackEntryResponse = zod.void()
 
 
 /**
+ * @summary Register a new user
+ */
+export const registerBodyUsernameMin = 2;
+
+export const registerBodyPasswordMin = 6;
+
+
+
+export const RegisterBody = zod.object({
+  "username": zod.string().min(registerBodyUsernameMin),
+  "email": zod.string().email(),
+  "password": zod.string().min(registerBodyPasswordMin)
+})
+
+export const RegisterResponse = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['admin', 'user']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Login with email and password
+ */
+export const LoginBody = zod.object({
+  "email": zod.string(),
+  "password": zod.string()
+})
+
+export const LoginResponse = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['admin', 'user']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Logout current user
+ */
+export const LogoutResponse = zod.unknown()
+
+
+/**
+ * @summary Get current authenticated user
+ */
+export const GetMeResponse = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['admin', 'user']),
+  "createdAt": zod.coerce.date()
+}).nullable()
+
+
+/**
+ * @summary List all deals for admin (all statuses)
+ */
+export const ListAdminDealsQueryParams = zod.object({
+  "status": zod.enum(['pending', 'approved', 'rejected']).optional()
+})
+
+export const ListAdminDealsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "description": zod.string().nullish(),
+  "url": zod.string().nullish(),
+  "couponCode": zod.string().nullish(),
+  "offerType": zod.string().nullish(),
+  "dealPrice": zod.number().nullish(),
+  "mrp": zod.number().nullish(),
+  "discountPercent": zod.string().nullish(),
+  "upvotes": zod.number(),
+  "downvotes": zod.number(),
+  "hotness": zod.number(),
+  "commentsCount": zod.number(),
+  "isExpired": zod.boolean(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "submittedBy": zod.number().nullish(),
+  "submitterUsername": zod.string().nullish(),
+  "storeId": zod.number().nullish(),
+  "storeName": zod.string().nullish(),
+  "storeSlug": zod.string().nullish(),
+  "categoryId": zod.number().nullish(),
+  "categoryName": zod.string().nullish(),
+  "categorySlug": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+export const ListAdminDealsResponse = zod.array(ListAdminDealsResponseItem)
+
+
+/**
+ * @summary Approve or reject a deal (admin only)
+ */
+export const UpdateDealStatusParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateDealStatusBody = zod.object({
+  "status": zod.enum(['pending', 'approved', 'rejected'])
+})
+
+export const UpdateDealStatusResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "slug": zod.string(),
+  "description": zod.string().nullish(),
+  "url": zod.string().nullish(),
+  "couponCode": zod.string().nullish(),
+  "offerType": zod.string().nullish(),
+  "dealPrice": zod.number().nullish(),
+  "mrp": zod.number().nullish(),
+  "discountPercent": zod.string().nullish(),
+  "upvotes": zod.number(),
+  "downvotes": zod.number(),
+  "hotness": zod.number(),
+  "commentsCount": zod.number(),
+  "isExpired": zod.boolean(),
+  "status": zod.enum(['pending', 'approved', 'rejected']),
+  "submittedBy": zod.number().nullish(),
+  "submitterUsername": zod.string().nullish(),
+  "storeId": zod.number().nullish(),
+  "storeName": zod.string().nullish(),
+  "storeSlug": zod.string().nullish(),
+  "categoryId": zod.number().nullish(),
+  "categoryName": zod.string().nullish(),
+  "categorySlug": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List all users (admin only)
+ */
+export const ListUsersResponseItem = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['admin', 'user']),
+  "createdAt": zod.coerce.date()
+})
+export const ListUsersResponse = zod.array(ListUsersResponseItem)
+
+
+/**
+ * @summary Update a user role (admin only)
+ */
+export const UpdateUserRoleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateUserRoleBody = zod.object({
+  "role": zod.enum(['admin', 'user'])
+})
+
+export const UpdateUserRoleResponse = zod.object({
+  "id": zod.number(),
+  "username": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['admin', 'user']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
  * @summary List all price alerts
  */
 export const ListPriceAlertsQueryParams = zod.object({

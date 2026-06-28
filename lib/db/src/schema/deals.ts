@@ -21,6 +21,8 @@ export const dealsTable = pgTable("deals", {
   hotness: numeric("hotness", { precision: 20, scale: 10 }).notNull().default("0"),
   commentsCount: integer("comments_count").notNull().default(0),
   isExpired: boolean("is_expired").notNull().default(false),
+  status: text("status").notNull().default("approved"),
+  submittedBy: integer("submitted_by"),
   storeId: integer("store_id"),
   categoryId: integer("category_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
