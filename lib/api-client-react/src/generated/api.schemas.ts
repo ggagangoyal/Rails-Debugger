@@ -233,6 +233,45 @@ export interface CashbackSummary {
   entryCount: number;
 }
 
+export interface PriceAlert {
+  id: number;
+  productName: string;
+  productUrl?: string | null;
+  storeName?: string | null;
+  storeId?: number | null;
+  currentPrice?: string | null;
+  targetPrice: string;
+  originalPrice?: string | null;
+  imageUrl?: string | null;
+  isTriggered: boolean;
+  isActive: boolean;
+  triggeredAt?: string | null;
+  notes?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface PriceAlertInput {
+  /** @minLength 1 */
+  productName: string;
+  productUrl?: string;
+  storeName?: string;
+  storeId?: number;
+  currentPrice?: string;
+  targetPrice: string;
+  originalPrice?: string;
+  imageUrl?: string;
+  notes?: string;
+}
+
+export interface PriceAlertUpdateInput {
+  currentPrice?: string;
+  targetPrice?: string;
+  isActive?: boolean;
+  isTriggered?: boolean;
+  notes?: string;
+}
+
 export interface Stats {
   totalDeals: number;
   totalStores: number;
@@ -285,4 +324,9 @@ export const ListCashbackEntriesStatus = {
   paid: 'paid',
   cancelled: 'cancelled',
 } as const;
+
+export type ListPriceAlertsParams = {
+isActive?: boolean;
+isTriggered?: boolean;
+};
 

@@ -505,3 +505,112 @@ export const DeleteCashbackEntryParams = zod.object({
 export const DeleteCashbackEntryResponse = zod.void()
 
 
+/**
+ * @summary List all price alerts
+ */
+export const ListPriceAlertsQueryParams = zod.object({
+  "isActive": zod.coerce.boolean().optional(),
+  "isTriggered": zod.coerce.boolean().optional()
+})
+
+export const ListPriceAlertsResponseItem = zod.object({
+  "id": zod.number(),
+  "productName": zod.string(),
+  "productUrl": zod.string().nullish(),
+  "storeName": zod.string().nullish(),
+  "storeId": zod.number().nullish(),
+  "currentPrice": zod.string().nullish(),
+  "targetPrice": zod.string(),
+  "originalPrice": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "isTriggered": zod.boolean(),
+  "isActive": zod.boolean(),
+  "triggeredAt": zod.coerce.date().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
+})
+export const ListPriceAlertsResponse = zod.array(ListPriceAlertsResponseItem)
+
+
+/**
+ * @summary Create a new price alert
+ */
+
+
+
+export const CreatePriceAlertBody = zod.object({
+  "productName": zod.string().min(1),
+  "productUrl": zod.string().optional(),
+  "storeName": zod.string().optional(),
+  "storeId": zod.number().optional(),
+  "currentPrice": zod.string().optional(),
+  "targetPrice": zod.string(),
+  "originalPrice": zod.string().optional(),
+  "imageUrl": zod.string().optional(),
+  "notes": zod.string().optional()
+})
+
+export const CreatePriceAlertResponse = zod.object({
+  "id": zod.number(),
+  "productName": zod.string(),
+  "productUrl": zod.string().nullish(),
+  "storeName": zod.string().nullish(),
+  "storeId": zod.number().nullish(),
+  "currentPrice": zod.string().nullish(),
+  "targetPrice": zod.string(),
+  "originalPrice": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "isTriggered": zod.boolean(),
+  "isActive": zod.boolean(),
+  "triggeredAt": zod.coerce.date().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
+})
+
+
+/**
+ * @summary Update a price alert
+ */
+export const UpdatePriceAlertParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdatePriceAlertBody = zod.object({
+  "currentPrice": zod.string().optional(),
+  "targetPrice": zod.string().optional(),
+  "isActive": zod.boolean().optional(),
+  "isTriggered": zod.boolean().optional(),
+  "notes": zod.string().optional()
+})
+
+export const UpdatePriceAlertResponse = zod.object({
+  "id": zod.number(),
+  "productName": zod.string(),
+  "productUrl": zod.string().nullish(),
+  "storeName": zod.string().nullish(),
+  "storeId": zod.number().nullish(),
+  "currentPrice": zod.string().nullish(),
+  "targetPrice": zod.string(),
+  "originalPrice": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "isTriggered": zod.boolean(),
+  "isActive": zod.boolean(),
+  "triggeredAt": zod.coerce.date().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
+})
+
+
+/**
+ * @summary Delete a price alert
+ */
+export const DeletePriceAlertParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeletePriceAlertResponse = zod.void()
+
+

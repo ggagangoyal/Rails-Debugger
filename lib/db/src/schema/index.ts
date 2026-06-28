@@ -3,3 +3,4 @@ export * from "./categories";
 export * from "./deals";
 export * from "./comments";
 export * from "./cashback";
+export * from "./alerts";

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Search, Menu, PlusCircle, Tag, Store as StoreIcon, TrendingUp, Wallet } from "lucide-react";
+import { Search, Menu, PlusCircle, Tag, Store as StoreIcon, TrendingUp, Wallet, Bell } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +29,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </Link>
       <Link href="/cashback" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2">
         <Wallet className="w-4 h-4" /> Cashback
+      </Link>
+      <Link href="/alerts" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2">
+        <Bell className="w-4 h-4" /> Alerts
       </Link>
     </>
   );

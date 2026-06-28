@@ -23,6 +23,8 @@ tags:
     description: Stats operations
   - name: cashback
     description: Cashback tracking operations
+  - name: alerts
+    description: Price alert operations
 paths:
   /healthz:
     get:
@@ -353,6 +355,87 @@ paths:
         "204":
           description: Deleted
 
+  /alerts:
+    get:
+      operationId: listPriceAlerts
+      tags: [alerts]
+      summary: List all price alerts
+      parameters:
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+        - name: isTriggered
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of price alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PriceAlert"
+    post:
+      operationId: createPriceAlert
+      tags: [alerts]
+      summary: Create a new price alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PriceAlertInput"
+      responses:
+        "201":
+          description: Created price alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PriceAlert"
+
+  /alerts/{id}:
+    patch:
+      operationId: updatePriceAlert
+      tags: [alerts]
+      summary: Update a price alert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PriceAlertUpdateInput"
+      responses:
+        "200":
+          description: Updated alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PriceAlert"
+        "404":
+          description: Not found
+    delete:
+      operationId: deletePriceAlert
+      tags: [alerts]
+      summary: Delete a price alert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -672,6 +755,90 @@ components:
           description: Sum of confirmed + paid
         entryCount:
           type: integer
+
+    PriceAlert:
+      type: object
+      required: [id, productName, targetPrice, isTriggered, isActive, createdAt]
+      properties:
+        id:
+          type: integer
+        productName:
+          type: string
+        productUrl:
+          type: string
+          nullable: true
+        storeName:
+          type: string
+          nullable: true
+        storeId:
+          type: integer
+          nullable: true
+        currentPrice:
+          type: string
+          nullable: true
+        targetPrice:
+          type: string
+        originalPrice:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        isTriggered:
+          type: boolean
+        isActive:
+          type: boolean
+        triggeredAt:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PriceAlertInput:
+      type: object
+      required: [productName, targetPrice]
+      properties:
+        productName:
+          type: string
+          minLength: 1
+        productUrl:
+          type: string
+        storeName:
+          type: string
+        storeId:
+          type: integer
+        currentPrice:
+          type: string
+        targetPrice:
+          type: string
+        originalPrice:
+          type: string
+        imageUrl:
+          type: string
+        notes:
+          type: string
+
+    PriceAlertUpdateInput:
+      type: object
+      properties:
+        currentPrice:
+          type: string
+        targetPrice:
+          type: string
+        isActive:
+          type: boolean
+        isTriggered:
+          type: boolean
+        notes:
+          type: string
 
     Stats:
       type: object

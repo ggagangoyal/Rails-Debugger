@@ -6,6 +6,7 @@ import categoriesRouter from "./categories";
 import commentsRouter from "./comments";
 import statsRouter from "./stats";
 import cashbackRouter from "./cashback";
+import alertsRouter from "./alerts";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(categoriesRouter);
 router.use(commentsRouter);
 router.use(statsRouter);
 router.use(cashbackRouter);
+router.use(alertsRouter);
 
 export default router;

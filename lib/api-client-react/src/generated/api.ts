@@ -34,6 +34,10 @@ import type {
   ListCashbackEntriesParams,
   ListCommentsParams,
   ListDealsParams,
+  ListPriceAlertsParams,
+  PriceAlert,
+  PriceAlertInput,
+  PriceAlertUpdateInput,
   Stats,
   Store,
   StoreDetail,
@@ -1356,5 +1360,300 @@ export const useDeleteCashbackEntry = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteCashbackEntryMutationOptions(options));
+    }
+
+export const getListPriceAlertsUrl = (params?: ListPriceAlertsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/alerts?${stringifiedParams}` : `/api/alerts`
+}
+
+/**
+ * @summary List all price alerts
+ */
+export const listPriceAlerts = async (params?: ListPriceAlertsParams, options?: RequestInit): Promise<PriceAlert[]> => {
+
+  return customFetch<PriceAlert[]>(getListPriceAlertsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPriceAlertsQueryKey = (params?: ListPriceAlertsParams,) => {
+    return [
+    `/api/alerts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListPriceAlertsQueryOptions = <TData = Awaited<ReturnType<typeof listPriceAlerts>>, TError = ErrorType<unknown>>(params?: ListPriceAlertsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPriceAlerts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPriceAlertsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPriceAlerts>>> = ({ signal }) => listPriceAlerts(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPriceAlerts>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPriceAlertsQueryResult = NonNullable<Awaited<ReturnType<typeof listPriceAlerts>>>
+export type ListPriceAlertsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all price alerts
+ */
+
+export function useListPriceAlerts<TData = Awaited<ReturnType<typeof listPriceAlerts>>, TError = ErrorType<unknown>>(
+ params?: ListPriceAlertsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPriceAlerts>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPriceAlertsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreatePriceAlertUrl = () => {
+
+
+
+
+  return `/api/alerts`
+}
+
+/**
+ * @summary Create a new price alert
+ */
+export const createPriceAlert = async (priceAlertInput: PriceAlertInput, options?: RequestInit): Promise<PriceAlert> => {
+
+  return customFetch<PriceAlert>(getCreatePriceAlertUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(priceAlertInput)
+  }
+);}
+
+
+
+
+export const getCreatePriceAlertMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPriceAlert>>, TError,{data: BodyType<PriceAlertInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPriceAlert>>, TError,{data: BodyType<PriceAlertInput>}, TContext> => {
+
+const mutationKey = ['createPriceAlert'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPriceAlert>>, {data: BodyType<PriceAlertInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPriceAlert(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePriceAlertMutationResult = NonNullable<Awaited<ReturnType<typeof createPriceAlert>>>
+    export type CreatePriceAlertMutationBody = BodyType<PriceAlertInput>
+    export type CreatePriceAlertMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a new price alert
+ */
+export const useCreatePriceAlert = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPriceAlert>>, TError,{data: BodyType<PriceAlertInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPriceAlert>>,
+        TError,
+        {data: BodyType<PriceAlertInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePriceAlertMutationOptions(options));
+    }
+
+export const getUpdatePriceAlertUrl = (id: number,) => {
+
+
+
+
+  return `/api/alerts/${id}`
+}
+
+/**
+ * @summary Update a price alert
+ */
+export const updatePriceAlert = async (id: number,
+    priceAlertUpdateInput: PriceAlertUpdateInput, options?: RequestInit): Promise<PriceAlert> => {
+
+  return customFetch<PriceAlert>(getUpdatePriceAlertUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(priceAlertUpdateInput)
+  }
+);}
+
+
+
+
+export const getUpdatePriceAlertMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePriceAlert>>, TError,{id: number;data: BodyType<PriceAlertUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePriceAlert>>, TError,{id: number;data: BodyType<PriceAlertUpdateInput>}, TContext> => {
+
+const mutationKey = ['updatePriceAlert'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePriceAlert>>, {id: number;data: BodyType<PriceAlertUpdateInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePriceAlert(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePriceAlertMutationResult = NonNullable<Awaited<ReturnType<typeof updatePriceAlert>>>
+    export type UpdatePriceAlertMutationBody = BodyType<PriceAlertUpdateInput>
+    export type UpdatePriceAlertMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a price alert
+ */
+export const useUpdatePriceAlert = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePriceAlert>>, TError,{id: number;data: BodyType<PriceAlertUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updatePriceAlert>>,
+        TError,
+        {id: number;data: BodyType<PriceAlertUpdateInput>},
+        TContext
+      > => {
+      return useMutation(getUpdatePriceAlertMutationOptions(options));
+    }
+
+export const getDeletePriceAlertUrl = (id: number,) => {
+
+
+
+
+  return `/api/alerts/${id}`
+}
+
+/**
+ * @summary Delete a price alert
+ */
+export const deletePriceAlert = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePriceAlertUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeletePriceAlertMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePriceAlert>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePriceAlert>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deletePriceAlert'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePriceAlert>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deletePriceAlert(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePriceAlertMutationResult = NonNullable<Awaited<ReturnType<typeof deletePriceAlert>>>
+
+    export type DeletePriceAlertMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a price alert
+ */
+export const useDeletePriceAlert = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePriceAlert>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePriceAlert>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeletePriceAlertMutationOptions(options));
     }
 
