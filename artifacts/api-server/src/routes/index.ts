@@ -5,6 +5,7 @@ import storesRouter from "./stores";
 import categoriesRouter from "./categories";
 import commentsRouter from "./comments";
 import statsRouter from "./stats";
+import cashbackRouter from "./cashback";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(storesRouter);
 router.use(categoriesRouter);
 router.use(commentsRouter);
 router.use(statsRouter);
+router.use(cashbackRouter);
 
 export default router;

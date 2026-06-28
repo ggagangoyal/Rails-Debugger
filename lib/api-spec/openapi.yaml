@@ -21,6 +21,8 @@ tags:
     description: Vote operations
   - name: stats
     description: Stats operations
+  - name: cashback
+    description: Cashback tracking operations
 paths:
   /healthz:
     get:
@@ -260,6 +262,97 @@ paths:
               schema:
                 $ref: "#/components/schemas/Stats"
 
+  /cashback:
+    get:
+      operationId: listCashbackEntries
+      tags: [cashback]
+      summary: List all cashback entries
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, confirmed, paid, cancelled]
+      responses:
+        "200":
+          description: List of cashback entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CashbackEntry"
+    post:
+      operationId: createCashbackEntry
+      tags: [cashback]
+      summary: Create a new cashback entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CashbackInput"
+      responses:
+        "201":
+          description: Created cashback entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CashbackEntry"
+
+  /cashback/summary:
+    get:
+      operationId: getCashbackSummary
+      tags: [cashback]
+      summary: Get cashback summary totals
+      responses:
+        "200":
+          description: Cashback summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CashbackSummary"
+
+  /cashback/{id}:
+    patch:
+      operationId: updateCashbackEntry
+      tags: [cashback]
+      summary: Update a cashback entry status or notes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CashbackUpdateInput"
+      responses:
+        "200":
+          description: Updated cashback entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CashbackEntry"
+        "404":
+          description: Entry not found
+    delete:
+      operationId: deleteCashbackEntry
+      tags: [cashback]
+      summary: Delete a cashback entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -476,6 +569,109 @@ components:
         content:
           type: string
           minLength: 1
+
+    CashbackInput:
+      type: object
+      required: [storeName, dealTitle, orderAmount, cashbackAmount, status, orderDate]
+      properties:
+        storeId:
+          type: integer
+        storeName:
+          type: string
+          minLength: 1
+        dealTitle:
+          type: string
+          minLength: 1
+        orderAmount:
+          type: string
+        cashbackPercent:
+          type: string
+        cashbackAmount:
+          type: string
+        status:
+          type: string
+          enum: [pending, confirmed, paid, cancelled]
+        orderDate:
+          type: string
+          format: date-time
+        expectedDate:
+          type: string
+          format: date-time
+        notes:
+          type: string
+
+    CashbackUpdateInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, confirmed, paid, cancelled]
+        notes:
+          type: string
+        expectedDate:
+          type: string
+          format: date-time
+
+    CashbackEntry:
+      type: object
+      required: [id, storeName, dealTitle, orderAmount, cashbackAmount, status, orderDate, createdAt]
+      properties:
+        id:
+          type: integer
+        storeId:
+          type: integer
+          nullable: true
+        storeName:
+          type: string
+        dealTitle:
+          type: string
+        orderAmount:
+          type: string
+          description: Decimal string e.g. "1999.00"
+        cashbackPercent:
+          type: string
+          nullable: true
+          description: Decimal string e.g. "5.00"
+        cashbackAmount:
+          type: string
+          description: Decimal string e.g. "100.00"
+        status:
+          type: string
+          enum: [pending, confirmed, paid, cancelled]
+        orderDate:
+          type: string
+          format: date-time
+        expectedDate:
+          type: string
+          format: date-time
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CashbackSummary:
+      type: object
+      required: [totalPending, totalConfirmed, totalPaid, totalCancelled, totalEarned, entryCount]
+      properties:
+        totalPending:
+          type: string
+        totalConfirmed:
+          type: string
+        totalPaid:
+          type: string
+        totalCancelled:
+          type: string
+        totalEarned:
+          type: string
+          description: Sum of confirmed + paid
+        entryCount:
+          type: integer
 
     Stats:
       type: object

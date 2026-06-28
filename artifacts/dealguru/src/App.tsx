@@ -10,6 +10,7 @@ import SubmitDeal from "@/pages/submit-deal";
 import SearchResults from "@/pages/search";
 import { StoresList, StoreDetail } from "@/pages/store-pages";
 import { CategoriesList, CategoryDetail } from "@/pages/category-pages";
+import CashbackTracker from "@/pages/cashback";
 
 const queryClient = new QueryClient();
 
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/categories/:slug" component={CategoryDetail} />
       <Route path="/submit" component={SubmitDeal} />
       <Route path="/search" component={SearchResults} />
+      <Route path="/cashback" component={CashbackTracker} />
       <Route component={NotFound} />
     </Switch>
   );

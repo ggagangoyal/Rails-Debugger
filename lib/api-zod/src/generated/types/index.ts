@@ -6,6 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './cashbackEntry';
+export * from './cashbackEntryStatus';
+export * from './cashbackInput';
+export * from './cashbackInputStatus';
+export * from './cashbackSummary';
+export * from './cashbackUpdateInput';
+export * from './cashbackUpdateInputStatus';
 export * from './category';
 export * from './categoryDetail';
 export * from './comment';
@@ -13,6 +20,8 @@ export * from './commentInput';
 export * from './deal';
 export * from './dealInput';
 export * from './healthStatus';
+export * from './listCashbackEntriesParams';
+export * from './listCashbackEntriesStatus';
 export * from './listCommentsParams';
 export * from './listDealsParams';
 export * from './listDealsSort';

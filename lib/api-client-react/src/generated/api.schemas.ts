@@ -153,6 +153,86 @@ export interface CommentInput {
   content: string;
 }
 
+export type CashbackInputStatus = typeof CashbackInputStatus[keyof typeof CashbackInputStatus];
+
+
+export const CashbackInputStatus = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  paid: 'paid',
+  cancelled: 'cancelled',
+} as const;
+
+export interface CashbackInput {
+  storeId?: number;
+  /** @minLength 1 */
+  storeName: string;
+  /** @minLength 1 */
+  dealTitle: string;
+  orderAmount: string;
+  cashbackPercent?: string;
+  cashbackAmount: string;
+  status: CashbackInputStatus;
+  orderDate: string;
+  expectedDate?: string;
+  notes?: string;
+}
+
+export type CashbackUpdateInputStatus = typeof CashbackUpdateInputStatus[keyof typeof CashbackUpdateInputStatus];
+
+
+export const CashbackUpdateInputStatus = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  paid: 'paid',
+  cancelled: 'cancelled',
+} as const;
+
+export interface CashbackUpdateInput {
+  status?: CashbackUpdateInputStatus;
+  notes?: string;
+  expectedDate?: string;
+}
+
+export type CashbackEntryStatus = typeof CashbackEntryStatus[keyof typeof CashbackEntryStatus];
+
+
+export const CashbackEntryStatus = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  paid: 'paid',
+  cancelled: 'cancelled',
+} as const;
+
+export interface CashbackEntry {
+  id: number;
+  storeId?: number | null;
+  storeName: string;
+  dealTitle: string;
+  /** Decimal string e.g. "1999.00" */
+  orderAmount: string;
+  /** Decimal string e.g. "5.00" */
+  cashbackPercent?: string | null;
+  /** Decimal string e.g. "100.00" */
+  cashbackAmount: string;
+  status: CashbackEntryStatus;
+  orderDate: string;
+  expectedDate?: string | null;
+  notes?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface CashbackSummary {
+  totalPending: string;
+  totalConfirmed: string;
+  totalPaid: string;
+  totalCancelled: string;
+  /** Sum of confirmed + paid */
+  totalEarned: string;
+  entryCount: number;
+}
+
 export interface Stats {
   totalDeals: number;
   totalStores: number;
@@ -191,4 +271,18 @@ export const ListDealsSort = {
 export type ListCommentsParams = {
 dealId: number;
 };
+
+export type ListCashbackEntriesParams = {
+status?: ListCashbackEntriesStatus;
+};
+
+export type ListCashbackEntriesStatus = typeof ListCashbackEntriesStatus[keyof typeof ListCashbackEntriesStatus];
+
+
+export const ListCashbackEntriesStatus = {
+  pending: 'pending',
+  confirmed: 'confirmed',
+  paid: 'paid',
+  cancelled: 'cancelled',
+} as const;
 

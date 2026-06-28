@@ -390,3 +390,118 @@ export const GetStatsResponse = zod.object({
 })
 
 
+/**
+ * @summary List all cashback entries
+ */
+export const ListCashbackEntriesQueryParams = zod.object({
+  "status": zod.enum(['pending', 'confirmed', 'paid', 'cancelled']).optional()
+})
+
+export const ListCashbackEntriesResponseItem = zod.object({
+  "id": zod.number(),
+  "storeId": zod.number().nullish(),
+  "storeName": zod.string(),
+  "dealTitle": zod.string(),
+  "orderAmount": zod.string().describe('Decimal string e.g. \"1999.00\"'),
+  "cashbackPercent": zod.string().nullish().describe('Decimal string e.g. \"5.00\"'),
+  "cashbackAmount": zod.string().describe('Decimal string e.g. \"100.00\"'),
+  "status": zod.enum(['pending', 'confirmed', 'paid', 'cancelled']),
+  "orderDate": zod.coerce.date(),
+  "expectedDate": zod.coerce.date().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
+})
+export const ListCashbackEntriesResponse = zod.array(ListCashbackEntriesResponseItem)
+
+
+/**
+ * @summary Create a new cashback entry
+ */
+
+
+
+
+export const CreateCashbackEntryBody = zod.object({
+  "storeId": zod.number().optional(),
+  "storeName": zod.string().min(1),
+  "dealTitle": zod.string().min(1),
+  "orderAmount": zod.string(),
+  "cashbackPercent": zod.string().optional(),
+  "cashbackAmount": zod.string(),
+  "status": zod.enum(['pending', 'confirmed', 'paid', 'cancelled']),
+  "orderDate": zod.coerce.date(),
+  "expectedDate": zod.coerce.date().optional(),
+  "notes": zod.string().optional()
+})
+
+export const CreateCashbackEntryResponse = zod.object({
+  "id": zod.number(),
+  "storeId": zod.number().nullish(),
+  "storeName": zod.string(),
+  "dealTitle": zod.string(),
+  "orderAmount": zod.string().describe('Decimal string e.g. \"1999.00\"'),
+  "cashbackPercent": zod.string().nullish().describe('Decimal string e.g. \"5.00\"'),
+  "cashbackAmount": zod.string().describe('Decimal string e.g. \"100.00\"'),
+  "status": zod.enum(['pending', 'confirmed', 'paid', 'cancelled']),
+  "orderDate": zod.coerce.date(),
+  "expectedDate": zod.coerce.date().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
+})
+
+
+/**
+ * @summary Get cashback summary totals
+ */
+export const GetCashbackSummaryResponse = zod.object({
+  "totalPending": zod.string(),
+  "totalConfirmed": zod.string(),
+  "totalPaid": zod.string(),
+  "totalCancelled": zod.string(),
+  "totalEarned": zod.string().describe('Sum of confirmed + paid'),
+  "entryCount": zod.number()
+})
+
+
+/**
+ * @summary Update a cashback entry status or notes
+ */
+export const UpdateCashbackEntryParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateCashbackEntryBody = zod.object({
+  "status": zod.enum(['pending', 'confirmed', 'paid', 'cancelled']).optional(),
+  "notes": zod.string().optional(),
+  "expectedDate": zod.coerce.date().optional()
+})
+
+export const UpdateCashbackEntryResponse = zod.object({
+  "id": zod.number(),
+  "storeId": zod.number().nullish(),
+  "storeName": zod.string(),
+  "dealTitle": zod.string(),
+  "orderAmount": zod.string().describe('Decimal string e.g. \"1999.00\"'),
+  "cashbackPercent": zod.string().nullish().describe('Decimal string e.g. \"5.00\"'),
+  "cashbackAmount": zod.string().describe('Decimal string e.g. \"100.00\"'),
+  "status": zod.enum(['pending', 'confirmed', 'paid', 'cancelled']),
+  "orderDate": zod.coerce.date(),
+  "expectedDate": zod.coerce.date().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date().optional()
+})
+
+
+/**
+ * @summary Delete a cashback entry
+ */
+export const DeleteCashbackEntryParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteCashbackEntryResponse = zod.void()
+
+

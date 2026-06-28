@@ -20,6 +20,10 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CashbackEntry,
+  CashbackInput,
+  CashbackSummary,
+  CashbackUpdateInput,
   Category,
   CategoryDetail,
   Comment,
@@ -27,6 +31,7 @@ import type {
   Deal,
   DealInput,
   HealthStatus,
+  ListCashbackEntriesParams,
   ListCommentsParams,
   ListDealsParams,
   Stats,
@@ -980,4 +985,376 @@ export function useGetStats<TData = Awaited<ReturnType<typeof getStats>>, TError
 
 
 
+
+export const getListCashbackEntriesUrl = (params?: ListCashbackEntriesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/cashback?${stringifiedParams}` : `/api/cashback`
+}
+
+/**
+ * @summary List all cashback entries
+ */
+export const listCashbackEntries = async (params?: ListCashbackEntriesParams, options?: RequestInit): Promise<CashbackEntry[]> => {
+
+  return customFetch<CashbackEntry[]>(getListCashbackEntriesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCashbackEntriesQueryKey = (params?: ListCashbackEntriesParams,) => {
+    return [
+    `/api/cashback`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListCashbackEntriesQueryOptions = <TData = Awaited<ReturnType<typeof listCashbackEntries>>, TError = ErrorType<unknown>>(params?: ListCashbackEntriesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCashbackEntries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCashbackEntriesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCashbackEntries>>> = ({ signal }) => listCashbackEntries(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCashbackEntries>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListCashbackEntriesQueryResult = NonNullable<Awaited<ReturnType<typeof listCashbackEntries>>>
+export type ListCashbackEntriesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all cashback entries
+ */
+
+export function useListCashbackEntries<TData = Awaited<ReturnType<typeof listCashbackEntries>>, TError = ErrorType<unknown>>(
+ params?: ListCashbackEntriesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCashbackEntries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListCashbackEntriesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateCashbackEntryUrl = () => {
+
+
+
+
+  return `/api/cashback`
+}
+
+/**
+ * @summary Create a new cashback entry
+ */
+export const createCashbackEntry = async (cashbackInput: CashbackInput, options?: RequestInit): Promise<CashbackEntry> => {
+
+  return customFetch<CashbackEntry>(getCreateCashbackEntryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(cashbackInput)
+  }
+);}
+
+
+
+
+export const getCreateCashbackEntryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCashbackEntry>>, TError,{data: BodyType<CashbackInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCashbackEntry>>, TError,{data: BodyType<CashbackInput>}, TContext> => {
+
+const mutationKey = ['createCashbackEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCashbackEntry>>, {data: BodyType<CashbackInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCashbackEntry(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCashbackEntryMutationResult = NonNullable<Awaited<ReturnType<typeof createCashbackEntry>>>
+    export type CreateCashbackEntryMutationBody = BodyType<CashbackInput>
+    export type CreateCashbackEntryMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a new cashback entry
+ */
+export const useCreateCashbackEntry = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCashbackEntry>>, TError,{data: BodyType<CashbackInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCashbackEntry>>,
+        TError,
+        {data: BodyType<CashbackInput>},
+        TContext
+      > => {
+      return useMutation(getCreateCashbackEntryMutationOptions(options));
+    }
+
+export const getGetCashbackSummaryUrl = () => {
+
+
+
+
+  return `/api/cashback/summary`
+}
+
+/**
+ * @summary Get cashback summary totals
+ */
+export const getCashbackSummary = async ( options?: RequestInit): Promise<CashbackSummary> => {
+
+  return customFetch<CashbackSummary>(getGetCashbackSummaryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCashbackSummaryQueryKey = () => {
+    return [
+    `/api/cashback/summary`
+    ] as const;
+    }
+
+
+export const getGetCashbackSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getCashbackSummary>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCashbackSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCashbackSummaryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCashbackSummary>>> = ({ signal }) => getCashbackSummary({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCashbackSummary>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCashbackSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getCashbackSummary>>>
+export type GetCashbackSummaryQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get cashback summary totals
+ */
+
+export function useGetCashbackSummary<TData = Awaited<ReturnType<typeof getCashbackSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCashbackSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCashbackSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateCashbackEntryUrl = (id: number,) => {
+
+
+
+
+  return `/api/cashback/${id}`
+}
+
+/**
+ * @summary Update a cashback entry status or notes
+ */
+export const updateCashbackEntry = async (id: number,
+    cashbackUpdateInput: CashbackUpdateInput, options?: RequestInit): Promise<CashbackEntry> => {
+
+  return customFetch<CashbackEntry>(getUpdateCashbackEntryUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(cashbackUpdateInput)
+  }
+);}
+
+
+
+
+export const getUpdateCashbackEntryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCashbackEntry>>, TError,{id: number;data: BodyType<CashbackUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCashbackEntry>>, TError,{id: number;data: BodyType<CashbackUpdateInput>}, TContext> => {
+
+const mutationKey = ['updateCashbackEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCashbackEntry>>, {id: number;data: BodyType<CashbackUpdateInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateCashbackEntry(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCashbackEntryMutationResult = NonNullable<Awaited<ReturnType<typeof updateCashbackEntry>>>
+    export type UpdateCashbackEntryMutationBody = BodyType<CashbackUpdateInput>
+    export type UpdateCashbackEntryMutationError = ErrorType<void>
+
+    /**
+ * @summary Update a cashback entry status or notes
+ */
+export const useUpdateCashbackEntry = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCashbackEntry>>, TError,{id: number;data: BodyType<CashbackUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateCashbackEntry>>,
+        TError,
+        {id: number;data: BodyType<CashbackUpdateInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateCashbackEntryMutationOptions(options));
+    }
+
+export const getDeleteCashbackEntryUrl = (id: number,) => {
+
+
+
+
+  return `/api/cashback/${id}`
+}
+
+/**
+ * @summary Delete a cashback entry
+ */
+export const deleteCashbackEntry = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteCashbackEntryUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteCashbackEntryMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCashbackEntry>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCashbackEntry>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteCashbackEntry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCashbackEntry>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteCashbackEntry(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCashbackEntryMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCashbackEntry>>>
+
+    export type DeleteCashbackEntryMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a cashback entry
+ */
+export const useDeleteCashbackEntry = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCashbackEntry>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCashbackEntry>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteCashbackEntryMutationOptions(options));
+    }
 
