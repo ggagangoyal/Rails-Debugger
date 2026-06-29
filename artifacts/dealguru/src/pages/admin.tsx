@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useLocation } from "wouter";
 import { Layout } from "@/components/layout";
@@ -367,8 +367,15 @@ function CashbackPanel() {
 export default function AdminPanel() {
   const { user, isAdmin, isLoading } = useAuth();
   const [, setLocation] = useLocation();
+  
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!isLoading && (!user || !isAdmin)) {
+      setLocation("/login");
+    }
+  }, [isLoading, user, isAdmin, setLocation]);
+
+  if (isLoading || !user || !isAdmin) {
     return (
       <Layout>
         <div className="space-y-4">
@@ -376,11 +383,6 @@ export default function AdminPanel() {
         </div>
       </Layout>
     );
-  }
-
-  if (!user || !isAdmin) {
-    setLocation("/login");
-    return null;
   }
 
   return (

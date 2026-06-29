@@ -50,7 +50,7 @@ export function CategoriesList() {
 export function CategoryDetail() {
   const { slug } = useParams();
   const { data: category, isLoading } = useGetCategory(slug as string, {
-    query: { enabled: !!slug }
+    query: { enabled: !!slug, queryKey: ["getCategory", slug] }
   });
 
   if (isLoading) return <Layout><div className="animate-pulse h-96 bg-muted rounded-xl max-w-4xl mx-auto" /></Layout>;

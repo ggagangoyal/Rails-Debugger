@@ -51,7 +51,7 @@ export function StoresList() {
 export function StoreDetail() {
   const { slug } = useParams();
   const { data: store, isLoading } = useGetStore(slug as string, {
-    query: { enabled: !!slug }
+    query: { enabled: !!slug, queryKey: ["getStore", slug] }
   });
 
   if (isLoading) return <Layout><div className="animate-pulse h-96 bg-muted rounded-xl max-w-4xl mx-auto" /></Layout>;

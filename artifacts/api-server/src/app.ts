@@ -5,7 +5,6 @@ import session from "express-session";
 import ConnectPgSimple from "connect-pg-simple";
 import router from "./routes";
 import { logger } from "./lib/logger";
-import "./lib/session.js";
 
 const PgSession = ConnectPgSimple(session);
 
@@ -39,7 +38,6 @@ app.use(
     store: new PgSession({
       conString: process.env["DATABASE_URL"],
       tableName: "session",
-      createTableIfMissing: true,
     }),
     secret: process.env["SESSION_SECRET"] ?? "dealguru-dev-secret",
     resave: false,

@@ -5,3 +5,4 @@ export * from "./comments";
 export * from "./cashback";
 export * from "./alerts";
 export * from "./users";
+export * from "./session";

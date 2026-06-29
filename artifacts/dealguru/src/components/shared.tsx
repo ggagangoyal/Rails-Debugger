@@ -18,12 +18,8 @@ export function DealCard({ deal, isDetail = false }: { deal: any, isDetail?: boo
   const [userVote, setUserVote] = useState<'up'|'down'|'unvote'>('unvote');
 
   const handleVote = (direction: 'up' | 'down') => {
-    let newDirection = direction;
-    if (userVote === direction) {
-      newDirection = 'unvote';
-    }
-    
-    // Optimistic update logic
+    const newDirection: 'up' | 'down' | 'unvote' = userVote === direction ? 'unvote' : direction;
+
     if (newDirection === 'up') {
       setLocalUpvotes(localUpvotes + (userVote === 'down' ? 2 : 1));
       if (userVote === 'down') setLocalDownvotes(localDownvotes - 1);
@@ -34,12 +30,12 @@ export function DealCard({ deal, isDetail = false }: { deal: any, isDetail?: boo
       if (userVote === 'up') setLocalUpvotes(localUpvotes - 1);
       if (userVote === 'down') setLocalDownvotes(localDownvotes - 1);
     }
-    
+
     setUserVote(newDirection);
 
-    voteDeal.mutate({ 
-      id: deal.id, 
-      data: { direction: newDirection } 
+    voteDeal.mutate({
+      id: deal.id,
+      data: { direction: newDirection }
     }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListDealsQueryKey() });

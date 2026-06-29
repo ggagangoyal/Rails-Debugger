@@ -1,0 +1,2 @@
+- [Auth session setup](auth-session.md) — express-session + connect-pg-simple pitfalls in this esbuild-bundled server
+- [Deal status flow](deal-status.md) — pending→approved/rejected approval flow; admin submits bypass pending
