@@ -9,6 +9,7 @@ import cashbackRouter from "./cashback";
 import alertsRouter from "./alerts";
 import authRouter from "./auth";
 import adminRouter from "./admin";
+import myDealsRouter from "./my-deals";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(statsRouter);
 router.use(cashbackRouter);
 router.use(alertsRouter);
 router.use(adminRouter);
+router.use(myDealsRouter);
 
 export default router;

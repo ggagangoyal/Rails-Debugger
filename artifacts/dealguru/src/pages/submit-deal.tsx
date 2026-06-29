@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useCreateDeal, useListStores, useListCategories } from "@workspace/api-client-react";
 import { Layout } from "@/components/layout";
 import { useForm } from "react-hook-form";
@@ -8,9 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Clock, LogIn } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const dealSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters"),
@@ -26,10 +29,15 @@ const dealSchema = z.object({
 export default function SubmitDeal() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { user, isLoading: authLoading, isAdmin } = useAuth();
   const createDeal = useCreateDeal();
   
   const { data: stores } = useListStores();
   const { data: categories } = useListCategories();
+
+  useEffect(() => {
+    if (!authLoading && !user) setLocation("/login");
+  }, [authLoading, user, setLocation]);
 
   const form = useForm<z.infer<typeof dealSchema>>({
     resolver: zodResolver(dealSchema),
@@ -50,8 +58,16 @@ export default function SubmitDeal() {
       { data: values },
       {
         onSuccess: (data) => {
-          toast({ title: "Deal submitted successfully!" });
-          setLocation(`/deals/${data.slug}`);
+          if (isAdmin) {
+            toast({ title: "Deal published!", description: "Your deal is now live." });
+            setLocation(`/deals/${data.slug}`);
+          } else {
+            toast({
+              title: "Deal submitted for review!",
+              description: "An admin will review your deal shortly.",
+            });
+            setLocation("/my-deals");
+          }
         },
         onError: () => {
           toast({ title: "Failed to submit deal", variant: "destructive" });
@@ -60,6 +76,16 @@ export default function SubmitDeal() {
     );
   };
 
+  if (authLoading || !user) {
+    return (
+      <Layout>
+        <div className="space-y-4 max-w-2xl mx-auto">
+          {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+        </div>
+      </Layout>
+    );
+  }
+
   return (
     <Layout>
       <div className="max-w-2xl mx-auto">
@@ -67,6 +93,15 @@ export default function SubmitDeal() {
           <h1 className="text-3xl font-extrabold tracking-tight mb-2">Submit a Deal</h1>
           <p className="text-muted-foreground">Found a great offer? Share it with the DealGuru community!</p>
         </div>
+
+        {!isAdmin && (
+          <div className="mb-6 flex items-start gap-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 text-sm">
+            <Clock className="w-4 h-4 mt-0.5 shrink-0" />
+            <div>
+              <strong>Heads up:</strong> Deals submitted by regular users go through an admin review before they appear publicly. You can track your submissions at <Link href="/my-deals" className="underline font-medium">My Deals</Link>.
+            </div>
+          </div>
+        )}
 
         <div className="bg-card border rounded-2xl p-6 sm:p-8 shadow-sm">
           <Form {...form}>

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Search, Menu, PlusCircle, Tag, Store as StoreIcon, TrendingUp, Wallet, Bell, ShieldCheck, LogOut, LogIn, User } from "lucide-react";
+import { Search, Menu, PlusCircle, Tag, Store as StoreIcon, TrendingUp, Wallet, Bell, ShieldCheck, LogOut, LogIn, ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,11 +12,24 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/lib/auth-context";
+import { useListAdminDeals } from "@workspace/api-client-react";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [, setLocation] = useLocation();
   const [search, setSearch] = useState("");
   const { user, isAdmin, logout, isLoading } = useAuth();
+
+  const { data: pendingDeals } = useListAdminDeals(
+    { status: "pending" },
+    {
+      query: {
+        queryKey: ["adminDeals", "pending", "navBadge"],
+        enabled: isAdmin,
+        refetchInterval: 60_000,
+      },
+    }
+  );
+  const pendingCount = pendingDeals?.length ?? 0;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,6 +56,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </Link>
       {user && (
         <>
+          <Link href="/my-deals" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2">
+            <ClipboardList className="w-4 h-4" /> My Deals
+          </Link>
           <Link href="/cashback" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2">
             <Wallet className="w-4 h-4" /> Cashback
           </Link>
@@ -52,8 +68,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </>
       )}
       {isAdmin && (
-        <Link href="/admin" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2 text-primary">
+        <Link href="/admin" className="text-sm font-medium hover:text-primary transition-colors flex items-center gap-2 text-primary relative">
           <ShieldCheck className="w-4 h-4" /> Admin
+          {pendingCount > 0 && (
+            <span className="absolute -top-1.5 -right-3 bg-red-500 text-white text-[9px] font-bold rounded-full min-w-[16px] h-4 flex items-center justify-center px-1 leading-none">
+              {pendingCount > 99 ? "99+" : pendingCount}
+            </span>
+          )}
         </Link>
       )}
     </>
@@ -142,6 +163,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                         </Link>
                       </DropdownMenuItem>
                     )}
+                    <DropdownMenuItem asChild>
+                      <Link href="/my-deals" className="flex items-center gap-2 cursor-pointer">
+                        <ClipboardList className="w-4 h-4" /> My Submissions
+                      </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link href="/cashback" className="flex items-center gap-2 cursor-pointer">
                         <Wallet className="w-4 h-4" /> My Cashback

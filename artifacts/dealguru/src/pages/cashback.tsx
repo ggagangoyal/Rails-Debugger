@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { useAuth } from "@/lib/auth-context";
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -255,6 +257,22 @@ export default function CashbackTracker() {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [addOpen, setAddOpen] = useState(false);
   const [editEntry, setEditEntry] = useState<any>(null);
+  const [, setLocation] = useLocation();
+  const { user, isLoading: authLoading } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && !user) setLocation("/login");
+  }, [authLoading, user, setLocation]);
+
+  if (authLoading || !user) {
+    return (
+      <Layout>
+        <div className="space-y-4">
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
+        </div>
+      </Layout>
+    );
+  }
 
   const { data: entries, isLoading } = useListCashbackEntries(
     filterStatus !== "all" ? { status: filterStatus as Status } : {},

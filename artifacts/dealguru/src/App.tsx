@@ -15,6 +15,7 @@ import CashbackTracker from "@/pages/cashback";
 import PriceAlerts from "@/pages/alerts";
 import AuthPage from "@/pages/auth";
 import AdminPanel from "@/pages/admin";
+import MyDeals from "@/pages/my-deals";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +34,7 @@ function Router() {
       <Route path="/alerts" component={PriceAlerts} />
       <Route path="/login" component={AuthPage} />
       <Route path="/admin" component={AdminPanel} />
+      <Route path="/my-deals" component={MyDeals} />
       <Route component={NotFound} />
     </Switch>
   );
